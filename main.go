@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -11,6 +12,20 @@ import (
 )
 
 func main() {
+	// Built-in health check mode: called by Docker HEALTHCHECK to avoid needing
+	// an external tool (wget/curl) in the runtime image.
+	if len(os.Args) > 1 && os.Args[1] == "--health-check" {
+		port := os.Getenv("HEALTH_PORT")
+		if port == "" {
+			port = "8080"
+		}
+		resp, err := http.Get("http://localhost:" + port + "/healthz")
+		if err != nil || resp.StatusCode != http.StatusOK {
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
+
 	log.SetFlags(log.Ldate | log.Ltime | log.Lmsgprefix)
 	log.SetPrefix("[pangolin-companion] ")
 
