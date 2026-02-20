@@ -1,0 +1,19 @@
+# Binaries
+pangolin-companion
+pangolin-companion.exe
+
+# Data / state
+/data/
+*.json
+
+# Go test cache
+*.test
+*.out
+
+# Environment files
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db

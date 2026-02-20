@@ -1,0 +1,35 @@
+services:
+  pangolin-companion:
+    image: timelschner/pangolin-companion:latest
+    # build: .  # uncomment to build locally instead of pulling from Docker Hub
+    container_name: pangolin-companion
+    restart: unless-stopped
+    volumes:
+      # Docker Desktop Windows named pipe:
+      - type: npipe
+        source: \\.\pipe\docker_engine
+        target: /var/run/docker.sock
+      - companion-data:/data
+    ports:
+      - "8081:8080/tcp"
+    environment:
+      - PANGOLIN_API_URL=http://10.1.100.2:3003
+      - PANGOLIN_API_KEY=${PANGOLIN_API_KEY}
+      - PANGOLIN_ORG_ID=${PANGOLIN_ORG_ID}
+      - PANGOLIN_SITE_ID=${PANGOLIN_SITE_ID}
+      - PANGOLIN_DOMAIN_ID=${PANGOLIN_DOMAIN_ID}
+      - CLEANUP_ON_STOP=true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  companion-data:
+
+# --- Linux alternative (replace the volumes section above) ---
+# volumes:
+#   - /var/run/docker.sock:/var/run/docker.sock:ro
+#   - companion-data:/data
